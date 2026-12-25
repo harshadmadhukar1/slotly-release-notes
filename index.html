@@ -1,0 +1,312 @@
+<!doctype html>
+<!--
+  Release notes for Slotly, a fictional scheduling tool. The list on the left is rendered from /api/releases.
+  The chat reads the same data through the MCP tools that server.mjs serves at /api/mcp, and the visitor's own
+  AI account answers. On a wide screen it sits beside the list, on a narrow one the list comes first.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slotly release notes</title>
+    <link rel="mcp" href="/mcp/server-card" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--aic-ground, Canvas);
+        color: var(--aic-ink, CanvasText);
+        font-family: var(--aic-font, system-ui, sans-serif);
+        line-height: 1.5;
+      }
+
+      header,
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding-inline: 20px;
+      }
+
+      header {
+        padding-top: 40px;
+        padding-bottom: 8px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: -0.02em;
+      }
+
+      .lede {
+        margin: 6px 0 0;
+        color: var(--aic-muted, GrayText);
+        font-size: 17px;
+      }
+
+      .to-chat {
+        color: inherit;
+      }
+
+      @media (min-width: 960px) {
+        .to-chat {
+          display: none;
+        }
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding-top: 24px;
+        padding-bottom: 80px;
+      }
+
+      @media (min-width: 960px) {
+        main {
+          grid-template-columns: minmax(0, 1fr) 400px;
+          align-items: start;
+        }
+
+        aside {
+          position: sticky;
+          top: 20px;
+        }
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .filters button {
+        padding: 6px 12px;
+        border: 1px solid var(--aic-border, #8884);
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .filters button[aria-pressed='true'] {
+        background: var(--aic-accent, CanvasText);
+        border-color: var(--aic-accent, CanvasText);
+        color: var(--aic-accent-ink, Canvas);
+      }
+
+      .filters .gap {
+        flex-basis: 12px;
+      }
+
+      #releases {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .release {
+        padding: 16px 18px;
+        border: 1px solid var(--aic-border, #8884);
+        border-radius: 12px;
+        background: var(--aic-surface, transparent);
+      }
+
+      .release header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 12px;
+        padding: 0;
+      }
+
+      .release h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .version {
+        font-family: var(--aic-mono, ui-monospace, monospace);
+        font-size: 14px;
+        color: var(--aic-muted, GrayText);
+      }
+
+      .release time {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--aic-muted, GrayText);
+      }
+
+      .release ul {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .release li {
+        display: grid;
+        grid-template-columns: 100px minmax(0, 1fr);
+        gap: 10px;
+        font-size: 15px;
+      }
+
+      .tag {
+        align-self: start;
+        padding: 1px 8px;
+        border: 1px solid var(--aic-border, #8884);
+        border-radius: 6px;
+        font-size: 12px;
+        text-align: center;
+        color: var(--aic-muted, GrayText);
+      }
+
+      .tag.feature {
+        color: var(--aic-ink, CanvasText);
+        border-color: var(--aic-accent, CanvasText);
+      }
+
+      .area {
+        color: var(--aic-muted, GrayText);
+      }
+
+      .empty {
+        padding: 24px 0;
+        color: var(--aic-muted, GrayText);
+      }
+
+      aiconnect-chat {
+        --aic-inline-height: 680px;
+      }
+
+      .frame-notice {
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--aic-border, #8884);
+        border-radius: 12px;
+        color: var(--aic-muted, GrayText);
+        font-size: 14px;
+      }
+
+      .frame-notice[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Slotly release notes</h1>
+      <p class="lede">Release notes for a fictional scheduling tool. <a href="#chat" class="to-chat">Jump to the chat</a></p>
+    </header>
+    <main>
+      <section aria-label="Releases">
+        <div class="filters" id="filters"></div>
+        <ol id="releases"></ol>
+      </section>
+      <aside id="chat">
+        <p class="frame-notice" hidden>
+          AI Wallet works on top level pages. Open this page in its own tab, or sign in to OpenRouter from the chat.
+        </p>
+        <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Ask about releases" credit
+          system="You answer questions about the release notes of Slotly, a scheduling tool for small service businesses. Today is {{TODAY}}. Use the tools before every answer about what changed, what was fixed or what is coming, and answer only from what they return. Turn words like last month or this autumn into dates with from and to. Cite the version and date of each change. If a search finds nothing, search again with fewer words, or with only an area and a type, before you say nothing was found. If the results are marked partial, say so. Never guess. Items from the roadmap are plans, not promises. Keep answers short. Answer in the visitor's language."
+          suggestions='["What changed in billing last month?", "Did you fix the calendar sync bug?", "What is coming next?"]'
+          tool-labels='{"search_releases": "Searching release notes", "get_release": "Opening a release", "list_areas": "Listing areas", "get_roadmap": "Checking the roadmap"}'></aiconnect-chat>
+      </aside>
+    </main>
+    <script>
+      const filters = { area: '', type: '' };
+      let data = { areas: [], types: [], releases: [] };
+
+      const label = (word) => (word === 'api' ? 'API' : word.charAt(0).toUpperCase() + word.slice(1));
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function formatDate(iso) {
+        return new Date(iso + 'T00:00:00Z').toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+      }
+
+      function renderFilters() {
+        const box = document.getElementById('filters');
+        box.replaceChildren();
+        const groups = [
+          ['area', ['', ...data.areas], 'All areas'],
+          ['type', ['', ...data.types], 'All types'],
+        ];
+        groups.forEach(([key, values, all], index) => {
+          if (index > 0) box.append(el('span', 'gap'));
+          for (const value of values) {
+            const button = el('button', '', value ? label(value) : all);
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(filters[key] === value));
+            button.addEventListener('click', () => {
+              filters[key] = value;
+              renderFilters();
+              renderReleases();
+            });
+            box.append(button);
+          }
+        });
+      }
+
+      function renderReleases() {
+        const list = document.getElementById('releases');
+        list.replaceChildren();
+        for (const release of data.releases) {
+          const changes = release.changes.filter(
+            (change) => (!filters.area || change.area === filters.area) && (!filters.type || change.type === filters.type),
+          );
+          if (changes.length === 0) continue;
+          const item = el('li', 'release');
+          const head = el('header');
+          head.append(el('h2', '', release.title), el('span', 'version', release.version));
+          const time = el('time', '', formatDate(release.date));
+          time.dateTime = release.date;
+          head.append(time);
+          const ul = el('ul');
+          for (const change of changes) {
+            const row = el('li');
+            row.append(el('span', 'tag ' + change.type, label(change.type)));
+            const text = el('span');
+            text.append(el('span', 'area', label(change.area) + ': '), document.createTextNode(change.text));
+            row.append(text);
+            ul.append(row);
+          }
+          item.append(head, ul);
+          list.append(item);
+        }
+        if (!list.children.length) list.append(el('li', 'empty', 'No changes match these filters.'));
+      }
+
+      fetch('/api/releases')
+        .then((response) => response.json())
+        .then((json) => {
+          data = json;
+          renderFilters();
+          renderReleases();
+        })
+        .catch(() => {
+          document.getElementById('releases').append(el('li', 'empty', 'The release list could not be loaded.'));
+        });
+
+      if (window.top !== window) {
+        document.querySelector('.frame-notice').hidden = false;
+      }
+    </script>
+  </body>
+</html>
